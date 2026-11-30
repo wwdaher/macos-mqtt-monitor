@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.macos-mqtt-monitor</string>
+
+    <!-- Replace YOUR_USER with your macOS account name. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOUR_USER/macos-mqtt-monitor/.venv/bin/python3</string>
+        <string>/Users/YOUR_USER/macos-mqtt-monitor/system_monitor.py</string>
+        <string>--config</string>
+        <string>/Users/YOUR_USER/macos-mqtt-monitor/config.yaml</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOUR_USER/macos-mqtt-monitor</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOUR_USER/Library/Logs/macos-mqtt-monitor.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/YOUR_USER/Library/Logs/macos-mqtt-monitor.log</string>
+
+    <!--
+    launchd does not read your shell environment. If config.yaml uses
+    ${MQTT_PASSWORD}, add the variable here:
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>MQTT_PASSWORD</key>
+        <string>CHANGE_ME</string>
+    </dict>
+    -->
+</dict>
+</plist>

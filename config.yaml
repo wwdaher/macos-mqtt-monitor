@@ -1,0 +1,106 @@
+# macOS system monitor -- configuration
+#
+# Edit this file, then validate it with:
+#   ./system_monitor.py --check-config
+#
+# Any string may contain ${ENV_VAR} references. This is useful for secrets,
+# e.g. password: "${MQTT_PASSWORD}".
+
+mqtt:
+  # Destination broker (the "other computer")
+  host: "192.168.1.50"
+  port: 1883
+
+  # Must be unique per connected client. Use a different value on each Mac.
+  client_id: "mac-studio-monitor"
+  keepalive: 60
+
+  # Leave both empty for anonymous MQTT. If the broker requires auth, set
+  # username and password (or use an environment reference for the password).
+  username: ""
+  password: ""
+
+  tls:
+    enabled: false
+    # Path to a CA bundle. Empty uses the system/Python default CA store.
+    ca_certs: ""
+    # Optional client certificate authentication:
+    certfile: ""
+    keyfile: ""
+    # Only for testing with a self-signed certificate:
+    insecure: false
+
+publish:
+  # Defaults; each target may override qos and retain.
+  qos: 0
+  retain: false
+
+  # One entry per MQTT topic. "payload" can be:
+  #   full | cpu | memory | network | temperature
+  #
+  # full        -> the complete JSON snapshot
+  # cpu, etc.   -> timestamp/hostname metadata plus that metric only
+  targets:
+    - topic: "macos/mac-studio/system"
+      payload: "full"
+
+    - topic: "macos/mac-studio/cpu"
+      payload: "cpu"
+
+    - topic: "macos/mac-studio/memory"
+      payload: "memory"
+
+    - topic: "macos/mac-studio/network"
+      payload: "network"
+
+    - topic: "macos/mac-studio/temperature"
+      payload: "temperature"
+
+monitor:
+  # Seconds between samples/publishes. Minimum 0.5.
+  interval_seconds: 10
+
+  network:
+    # [] means all up, non-loopback interfaces (after exclusions below).
+    # You can also list exact names or glob patterns, e.g. ["en0"].
+    interfaces: []
+
+    # Interfaces that are normally virtual/point-to-point. Excluding these
+    # prevents VPN, AirDrop, and bridge traffic from being counted twice.
+    exclude_interfaces:
+      - "lo0"
+      - "awdl0"
+      - "llw0"
+      - "utun*"
+      - "gif0"
+      - "stf0"
+      - "bridge*"
+      - "ap1"
+
+  cpu:
+    # auto | psutil | osx-cpu-temp | macmon | powermetrics | command | none
+    #
+    # This source supplies CPU temperature, frequency, and power where the
+    # helper supports them. auto tries psutil, macmon, osx-cpu-temp, and (if
+    # running as root or use_sudo is true) powermetrics.
+    #
+    # Apple Silicon: brew install macmon (temperature, frequency, power)
+    # Intel:        brew install osx-cpu-temp (temperature only; psutil or
+    #               powermetrics can supply frequency/power)
+    method: "auto"
+
+    # Used only when method is "command". It is executed directly (no shell),
+    # so use a list if arguments contain spaces:
+    #   command: ["/usr/local/bin/my-telemetry-tool", "--json"]
+    # Supported output: text like "48.5 C", "3200 MHz", "8.5 W", or JSON with
+    # cpu_temp_avg, cpu_freq_mhz, and cpu_power_watts (cpu_power is also read).
+    command: []
+
+    # Prefix a command with "sudo -n" (non-interactive; requires passwordless
+    # sudo). Only relevant for powermetrics or a custom command.
+    use_sudo: false
+
+    timeout_seconds: 5
+    # Reuse sensor readings for this many seconds instead of invoking an
+    # external helper on every update.
+    cache_seconds: 5
